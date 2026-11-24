@@ -251,7 +251,8 @@ function buildBitBattleHistory(): array
     )->fetchAll(PDO::FETCH_ASSOC);
 
     $perfRows = db()->query(
-        'SELECT p.gig_id, p.bit_id, p.calculated_ppm, b.name AS bit_name
+        'SELECT p.gig_id, p.bit_id, p.duration_mins, p.total_p_line_score,
+            p.calculated_ppm, b.name AS bit_name
            FROM performances p
            JOIN bits b ON b.id = p.bit_id
           ORDER BY p.gig_id ASC, p.id ASC'
@@ -286,6 +287,8 @@ function buildBitBattleHistory(): array
             $bits[$bid] = [
                 'id'        => $bid,
                 'name'      => (string)$p['bit_name'],
+                'duration'  => (float)$p['duration_mins'],
+                'score'     => (float)$p['total_p_line_score'],
                 'ppm'       => (float)$p['calculated_ppm'],
                 'pre_elo'   => (float)$ratings[$bid],
                 'elo_delta' => 0.0,
@@ -332,6 +335,9 @@ function buildBitBattleHistory(): array
                     'gig_name' => (string)$gig['name'],
                     'nameA'    => $bits[$idA]['name'],
                     'nameB'    => $bits[$idB]['name'],
+                    'duration' => $bits[$idA]['duration'],
+                    'score'    => $bits[$idA]['score'],
+                    'ppm'      => $bits[$idA]['ppm'],
                     'ppmA'     => (float)$bits[$idA]['ppm'],
                     'ppmB'     => (float)$bits[$idB]['ppm'],
                     'winner'   => $winner,
@@ -345,6 +351,9 @@ function buildBitBattleHistory(): array
                     'gig_name' => (string)$gig['name'],
                     'nameA'    => $bits[$idB]['name'],
                     'nameB'    => $bits[$idA]['name'],
+                    'duration' => $bits[$idB]['duration'],
+                    'score'    => $bits[$idB]['score'],
+                    'ppm'      => $bits[$idB]['ppm'],
                     'ppmA'     => (float)$bits[$idB]['ppm'],
                     'ppmB'     => (float)$bits[$idA]['ppm'],
                     'winner'   => $winner === $bits[$idA]['name'] ? $bits[$idA]['name'] : ($winner === $bits[$idB]['name'] ? $bits[$idB]['name'] : 'Tie'),
@@ -2345,6 +2354,15 @@ function openBitBattlesModal(bitId, bitName) {
                             <span>${escHtml(String(m.gig_name || ''))}</span>
                             <span class="badge bg-secondary">${matchCount} match-up${matchCount !== 1 ? 's' : ''}</span>
                             <span class="badge bg-light ${netDeltaClass}">Net ${formatDelta(netDelta)}</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="table-secondary">
+                    <td colspan="8" class="py-2">
+                        <div class="d-flex align-items-center gap-4 flex-wrap small">
+                            <span><strong>Length:</strong> ${Number(m.duration).toFixed(0)} sec</span>
+                            <span><strong>Laugh points:</strong> ${Number(m.score).toFixed(0)}</span>
+                            <span><strong>PPS:</strong> ${Number(m.ppm).toFixed(2)}</span>
                         </div>
                     </td>
                 </tr>`;
