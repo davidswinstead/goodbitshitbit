@@ -922,7 +922,7 @@ $dropdownBits = db()->query('SELECT id, name, status, notes FROM bits ORDER BY n
 $perfRows = db()->query(
     'SELECT g.id AS gig_id, g.gig_date, g.name AS gig_name, g.youtube_url,
             p.id AS perf_id, p.bit_id, p.duration_mins, p.total_p_line_score, p.calculated_ppm,
-            b.name AS bit_name
+            b.name AS bit_name, b.notes AS bit_notes
        FROM gigs g
        JOIN performances p ON p.gig_id = g.id
        JOIN bits b ON p.bit_id = b.id
@@ -964,6 +964,17 @@ function sortLink(string $col, string $label, string $current, string $dir): str
 function h(mixed $v): string
 {
     return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function bitNameWithNotes(string $name, ?string $notes): string
+{
+    $html = h($name);
+    if ($notes !== null && trim($notes) !== '') {
+        $html .= ' <button type="button" class="btn btn-sm btn-link p-0 ms-1 text-decoration-none"'
+            . ' aria-label="Notes for ' . h($name) . '" data-bs-toggle="tooltip"'
+            . ' title="' . h($notes) . '">&#9432;</button>';
+    }
+    return $html;
 }
 
 ?>
@@ -1158,7 +1169,7 @@ function h(mixed $v): string
                                     </div>
                                 </td>
                                 <td class="fw-semibold">
-                                    <?= h($bit['name']) ?>
+                                    <?= bitNameWithNotes($bit['name'], $bit['notes']) ?>
                                     <?php if (!empty($rankAfter)): $bid = (int)$bit['id']; ?>
                                         <?php if (isset($rankAfter[$bid]) && !isset($rankBefore[$bid])): ?>
                                             <span class="text-success small fw-normal ms-1">&#127381;</span>
@@ -1249,7 +1260,7 @@ function h(mixed $v): string
                                         >&#128202;</button>
                                     </div>
                                 </td>
-                                <td class="fw-semibold"><?= h($bit['name']) ?></td>
+                                <td class="fw-semibold"><?= bitNameWithNotes($bit['name'], $bit['notes']) ?></td>
                                 <td>
                                     <span class="badge <?= $eloBg ?> elo-badge fs-6">
                                         <?= number_format($elo, 1) ?>
@@ -1404,7 +1415,7 @@ function h(mixed $v): string
                             </tr>
                             <?php foreach ($gig['perfs'] as $perf): ?>
                             <tr>
-                                <td><?= h($perf['bit_name']) ?></td>
+                                <td><?= bitNameWithNotes($perf['bit_name'], $perf['bit_notes']) ?></td>
                                 <td class="text-end"><?= number_format((float)$perf['duration_mins'], 0) ?></td>
                                 <td class="text-end"><?= number_format((float)$perf['total_p_line_score'], 0) ?></td>
                                 <td class="text-end fw-bold"><?= number_format((float)$perf['calculated_ppm'], 2) ?></td>
@@ -1460,7 +1471,7 @@ function h(mixed $v): string
                                                 onclick='openBitBattlesModal(<?= (int)$bit['id'] ?>, <?= json_encode($bit['name'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>&#128202;</button>
                                     </div>
                                 </td>
-                                <td class="fw-semibold"><?= h($bit['name']) ?></td>
+                                <td class="fw-semibold"><?= bitNameWithNotes($bit['name'], $bit['notes']) ?></td>
                                 <td><span class="badge <?= $eloBg ?> elo-badge fs-6"><?= number_format($elo, 1) ?></span></td>
                                 <td><?= (int)$bit['times_performed'] ?></td>
                                 <td><?= $bit['last_performed_date'] ? h($bit['last_performed_date']) : '<span class="text-muted">—</span>' ?></td>
